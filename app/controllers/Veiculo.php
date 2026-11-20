@@ -21,14 +21,34 @@ class Veiculo extends Controller {
     return $Favoritos::getIdsByUser((int)$_SESSION['user']['id']);
   }
 
-  public function index() {
+  private function getCatalogData(array $extra = []): array {
     $Veiculos = $this->model('Veiculos');
-    $data = $Veiculos::getAllVeiculos();
-    $favoritosIds = $this->getUserFavoritos();
-    $this->view('veiculo/index', [
-      'veiculos'     => $data,
-      'favoritosIds' => $favoritosIds
-    ]);
+    $Categorias = $this->model('Categorias');
+    $veiculos = $Veiculos::getAllVeiculos();
+    $categorias = $Categorias::getAllCategorias();
+    $veiculosPorCategoria = [];
+
+    foreach ($categorias as $categoria) {
+      $veiculosPorCategoria[(int)$categoria['id']] = [];
+    }
+
+    foreach ($veiculos as $veiculo) {
+      $categoriaId = (int)$veiculo['categoria_id'];
+      if (array_key_exists($categoriaId, $veiculosPorCategoria)) {
+        $veiculosPorCategoria[$categoriaId][] = $veiculo;
+      }
+    }
+
+    return array_merge([
+      'veiculos'             => $veiculos,
+      'categorias'           => $categorias,
+      'veiculosPorCategoria' => $veiculosPorCategoria,
+      'favoritosIds'         => $this->getUserFavoritos()
+    ], $extra);
+  }
+
+  public function index() {
+    $this->view('veiculo/index', $this->getCatalogData());
   }
 
   public function get($id = null) {
@@ -82,13 +102,10 @@ class Veiculo extends Controller {
       ];
       $Veiculos::addVeiculo($newVeiculo);
 
-      $data = $Veiculos::getAllVeiculos();
-      $this->view('veiculo/index', [
-        'veiculos'     => $data,
-        'favoritosIds' => $this->getUserFavoritos(),
-        'info'         => $newVeiculo,
-        'type'         => 'INSERT'
-      ]);
+      $this->view('veiculo/index', $this->getCatalogData([
+        'info' => $newVeiculo,
+        'type' => 'INSERT'
+      ]));
     } else {
       $categorias = $Categorias::getAllCategorias();
       $this->view('veiculo/create', ['categorias' => $categorias]);
@@ -109,13 +126,10 @@ class Veiculo extends Controller {
       ];
       $Veiculos::updateVeiculo((int)$id, $updatedData);
 
-      $data = $Veiculos::getAllVeiculos();
-      $this->view('veiculo/index', [
-        'veiculos'     => $data,
-        'favoritosIds' => $this->getUserFavoritos(),
-        'info'         => $updatedData,
-        'type'         => 'UPDATE'
-      ]);
+      $this->view('veiculo/index', $this->getCatalogData([
+        'info' => $updatedData,
+        'type' => 'UPDATE'
+      ]));
     } else {
       $data = $Veiculos::findVeiculoById((int)$id);
       $categorias = $Categorias::getAllCategorias();
@@ -130,13 +144,10 @@ class Veiculo extends Controller {
       $data = $Veiculos::findVeiculoById((int)$id);
       $Veiculos::deleteVeiculo((int)$id);
 
-      $all = $Veiculos::getAllVeiculos();
-      $this->view('veiculo/index', [
-        'veiculos'     => $all,
-        'favoritosIds' => $this->getUserFavoritos(),
-        'info'         => $data[0] ?? ['marca' => 'Veículo'],
-        'type'         => 'DELETE'
-      ]);
+      $this->view('veiculo/index', $this->getCatalogData([
+        'info' => $data[0] ?? ['marca' => 'Veículo'],
+        'type' => 'DELETE'
+      ]));
     } else {
       $this->pageNotFound();
     }

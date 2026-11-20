@@ -187,6 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (searchInput && categorySelect && vehicleGrid) {
     var cards = Array.from(vehicleGrid.querySelectorAll('.vehicle-card'));
+    var categorySections = Array.from(vehicleGrid.querySelectorAll('.vehicle-category-section'));
     var baseUrl = vehicleGrid.getAttribute('data-base-url') || '';
 
     function normalizeText(text) {
@@ -195,6 +196,22 @@ document.addEventListener('DOMContentLoaded', function () {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .trim();
+    }
+
+    var urlParams = new URLSearchParams(window.location.search);
+    var initialQuery = urlParams.get('q');
+    var initialCategory = normalizeText(urlParams.get('categoria'));
+    if (initialQuery !== null) {
+      searchInput.value = initialQuery;
+    }
+    if (initialCategory) {
+      Array.from(categorySelect.options).some(function (option) {
+        if (normalizeText(option.value) === initialCategory) {
+          categorySelect.value = option.value;
+          return true;
+        }
+        return false;
+      });
     }
 
     function filterVehicles() {
@@ -217,6 +234,10 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
           card.hidden = true;
         }
+      });
+
+      categorySections.forEach(function (section) {
+        section.hidden = section.querySelectorAll('.vehicle-card:not([hidden])').length === 0;
       });
 
       var hasActiveFilters = Boolean(query || selectedCategory || onlyFavorites);
@@ -243,10 +264,15 @@ document.addEventListener('DOMContentLoaded', function () {
         favFilterBtn.classList.remove('is-active');
         favFilterBtn.setAttribute('aria-pressed', 'false');
       }
+      var currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.delete('q');
+      currentUrl.searchParams.delete('categoria');
+      window.history.replaceState({}, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
       filterVehicles();
       searchInput.focus();
     }
 
+    filterVehicles();
     searchInput.addEventListener('input', filterVehicles);
     categorySelect.addEventListener('change', filterVehicles);
 

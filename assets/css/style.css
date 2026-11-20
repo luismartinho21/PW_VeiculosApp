@@ -118,10 +118,16 @@ a:hover { color: var(--color-primary-dark); }
 #no-results-message { text-align: center; padding: 2.5rem 1rem; }
 #no-results-message .button-secondary { margin-top: 1rem; }
 
-.vehicle-card[hidden], .vehicle-grid[hidden], #no-results-message[hidden], #clear-filters[hidden], .modal-backdrop[hidden] { display: none !important; }
+.vehicle-card[hidden], .vehicle-grid[hidden], #vehicle-grid[hidden], .vehicle-category-section[hidden],
+#no-results-message[hidden], #clear-filters[hidden], .modal-backdrop[hidden] { display: none !important; }
 
 /* --- Grelha e Cartões de Veículos --- */
 .vehicle-grid, .author-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.vehicle-category-section + .vehicle-category-section { margin-top: 2rem; }
+.vehicle-category-heading {
+  margin: 0 0 1rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--color-border);
+  font-size: clamp(1.2rem, 2.4vw, 1.6rem); color: var(--color-ink);
+}
 .vehicle-card, .author-card, .detail-card, .form-section { border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-card); }
 
 .vehicle-card {
