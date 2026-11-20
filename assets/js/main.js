@@ -174,6 +174,16 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  document.querySelectorAll('.vehicle-card-image').forEach(function (image) {
+    image.addEventListener('error', function () {
+      image.hidden = true;
+      var placeholder = image.parentElement.querySelector('.vehicle-image-placeholder');
+      if (placeholder) {
+        placeholder.hidden = false;
+      }
+    });
+  });
+
   // 6. Pesquisa por texto livre + Filtro por categoria + Favoritos
   var searchInput = document.querySelector('#search-veiculos');
   var categorySelect = document.querySelector('#filter-categoria');

@@ -133,6 +133,31 @@ if (isset($data['info']) && isset($data['type'])) {
               'UTF-8'
             );
             $categoriaValue = mb_strtolower($veiculo['categoria'], 'UTF-8');
+
+            $marcaSlugSource = $veiculo['marca'];
+            if (function_exists('iconv')) {
+              $marcaTransliterada = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $marcaSlugSource);
+              if ($marcaTransliterada !== false) {
+                $marcaSlugSource = $marcaTransliterada;
+              }
+            }
+            $marcaSlug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($marcaSlugSource)), '-');
+            $imageFolders = [
+              'terrestre' => 'terrestres',
+              'aereo'     => 'aereos',
+              'maritimo'  => 'maritimos'
+            ];
+            $imageFolder = $imageFolders[$catTheme] ?? null;
+            $imagePath = null;
+            if ($imageFolder !== null) {
+              foreach (['webp', 'jpg', 'jpeg', 'png'] as $imageExtension) {
+                $candidatePath = 'assets/images/catalogo/' . $imageFolder . '/' . $marcaSlug . '.' . $imageExtension;
+                if (is_file(__DIR__ . '/../../../' . $candidatePath)) {
+                  $imagePath = $candidatePath;
+                  break;
+                }
+              }
+            }
           ?>
             <li
               class="vehicle-card"
@@ -141,7 +166,21 @@ if (isset($data['info']) && isset($data['type'])) {
               data-categoria="<?php echo htmlspecialchars($categoriaValue); ?>"
               data-favorited="<?php echo $isFav ? '1' : '0'; ?>"
             >
-              <div class="vehicle-card-banner theme-<?php echo $catTheme; ?>">
+              <div class="vehicle-card-visual theme-<?php echo $catTheme; ?>">
+                <?php if ($imagePath !== null) { ?>
+                  <img
+                    class="vehicle-card-image"
+                    src="<?php echo htmlspecialchars($url_alias . '/' . $imagePath, ENT_QUOTES, 'UTF-8'); ?>"
+                    alt="<?php echo htmlspecialchars('Imagem da marca ' . $veiculo['marca'], ENT_QUOTES, 'UTF-8'); ?>"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                <?php } ?>
+                <div
+                  class="vehicle-image-placeholder"
+                  <?php echo $imagePath !== null ? 'hidden' : ''; ?>
+                  aria-label="<?php echo htmlspecialchars('Imagem não disponível para ' . $veiculo['marca'], ENT_QUOTES, 'UTF-8'); ?>"
+                >
                 <?php if ($catTheme === 'maritimo') { ?>
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
@@ -162,6 +201,8 @@ if (isset($data['info']) && isset($data['type'])) {
                     <circle cx="17" cy="17" r="2"/>
                   </svg>
                 <?php } ?>
+                  <span>Imagem não disponível</span>
+                </div>
 
                 <div class="banner-right-group">
                   <span class="category-badge badge-<?php echo $catTheme; ?>">

@@ -9,30 +9,50 @@ $maisAntiga = $stats['mais_antiga'] ?? null;
 ?>
 
 <section class="hero hero-compact">
-  <p class="eyebrow">Catálogo Automóvel e Transportes</p>
-  <h1>Gestão de Veículos</h1>
-  <p>Consulta, pesquisa, guarda favoritos e gere o catálogo histórico de marcas terrestres, marítimas e aéreas.</p>
-  <div class="hero-actions">
-    <a class="button with-icon" href="<?php echo $url_alias; ?>/veiculo">
-      <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect width="7" height="7" x="3" y="3" rx="1"/>
-        <rect width="7" height="7" x="14" y="3" rx="1"/>
-        <rect width="7" height="7" x="14" y="14" rx="1"/>
-        <rect width="7" height="7" x="3" y="14" rx="1"/>
-      </svg>
-      <span>Explorar catálogo</span>
-    </a>
+  <div class="hero-copy">
+    <p class="eyebrow">Catálogo Automóvel e Transportes</p>
+    <h1>Gestão de Veículos</h1>
     <?php if (!empty($_SESSION['user'])) { ?>
-      <a class="button-secondary with-icon" href="<?php echo $url_alias; ?>/veiculo/create">
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14"/>
-          <path d="M12 5v14"/>
-        </svg>
-        <span>Adicionar veículo</span>
-      </a>
+      <p>Consulta, pesquisa, guarda favoritos e gere o catálogo histórico de marcas terrestres, marítimas e aéreas.</p>
     <?php } else { ?>
-      <a class="button-secondary" href="<?php echo $url_alias; ?>/auth/login">Iniciar sessão</a>
+      <p>Consulta e pesquisa o catálogo histórico de marcas terrestres, marítimas e aéreas. Inicia sessão para guardar favoritos e gerir marcas.</p>
     <?php } ?>
+    <div class="hero-actions">
+      <a class="button with-icon" href="<?php echo $url_alias; ?>/veiculo">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="7" height="7" x="3" y="3" rx="1"/>
+          <rect width="7" height="7" x="14" y="3" rx="1"/>
+          <rect width="7" height="7" x="14" y="14" rx="1"/>
+          <rect width="7" height="7" x="3" y="14" rx="1"/>
+        </svg>
+        <span>Explorar catálogo</span>
+      </a>
+      <?php if (!empty($_SESSION['user'])) { ?>
+        <a class="button-secondary with-icon" href="<?php echo $url_alias; ?>/veiculo/create">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="M12 5v14"/>
+          </svg>
+          <span>Adicionar veículo</span>
+        </a>
+      <?php } else { ?>
+        <a class="button-secondary" href="<?php echo $url_alias; ?>/auth/login">Iniciar sessão</a>
+      <?php } ?>
+    </div>
+  </div>
+  <div class="hero-gallery" role="group" aria-label="Exemplos de marcas do catálogo">
+    <figure class="hero-gallery-card hero-gallery-land">
+      <img src="<?php echo $url_alias; ?>/assets/images/catalogo/terrestres/mercedes-benz.webp" alt="Ilustração 3D de um automóvel Mercedes-Benz">
+      <figcaption>Terrestres</figcaption>
+    </figure>
+    <figure class="hero-gallery-card hero-gallery-air">
+      <img src="<?php echo $url_alias; ?>/assets/images/catalogo/aereos/embraer.webp" alt="Ilustração 3D de uma aeronave Embraer">
+      <figcaption>Aéreos</figcaption>
+    </figure>
+    <figure class="hero-gallery-card hero-gallery-sea">
+      <img src="<?php echo $url_alias; ?>/assets/images/catalogo/maritimos/riva.webp" alt="Ilustração 3D de uma embarcação Riva">
+      <figcaption>Marítimos</figcaption>
+    </figure>
   </div>
 </section>
 
